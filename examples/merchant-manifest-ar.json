@@ -1,0 +1,67 @@
+{
+  "ace_version": "0.1",
+  "generated_at": "2026-06-15T00:00:00Z",
+
+  "merchant": {
+    "id": "zapatillas-jones-ar",
+    "name": "Zapatillas Jones",
+    "description": "Tienda de calzado deportivo y urbano en Argentina",
+    "country": "AR",
+    "languages": ["es-AR"],
+    "currency": "ARS",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "logo_url": "https://zapatillasjones.com/logo.png",
+    "contact_email": "ventas@zapatillasjones.com"
+  },
+
+  "capabilities": {
+    "search": true,
+    "buy": true,
+    "check_stock": true,
+    "track_order": true,
+    "cancel_order": false,
+    "return_request": false
+  },
+
+  "payment_methods": [
+    {
+      "id": "mercadopago",
+      "name": "MercadoPago",
+      "type": "psp",
+      "currencies": ["ARS"],
+      "installments": true,
+      "max_installments": 12
+    },
+    {
+      "id": "transferencia_bancaria",
+      "name": "Transferencia bancaria",
+      "type": "bank_transfer",
+      "currencies": ["ARS"],
+      "installments": false
+    }
+  ],
+
+  "shipping": {
+    "countries": ["AR"],
+    "methods": ["correo_argentino", "andreani", "pickup"],
+    "free_shipping_threshold": {
+      "amount": 50000,
+      "currency": "ARS"
+    }
+  },
+
+  "agent_endpoint": {
+    "url": "https://api.condra.app/agent/zapatillas-jones",
+    "spec_url": "https://api.condra.app/spec/zapatillas-jones",
+    "mcp_url": "https://api.condra.app/mcp/zapatillas-jones",
+    "auth": "none"
+  },
+
+  "extensions": {
+    "ace:ar": {
+      "cuit": "30-12345678-9",
+      "invoice_types": ["A", "B", "C"],
+      "accepts_afip_invoice": true
+    }
+  }
+}

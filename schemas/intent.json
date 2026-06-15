@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/condra-app/ace/main/schemas/intent.json",
+  "title": "ACE Intent",
+  "description": "Request and response schema for ACE intent interactions between AI agents and merchants.",
+
+  "definitions": {
+
+    "money": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount":   { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 }
+      }
+    },
+
+    "request": {
+      "type": "object",
+      "required": ["ace_version", "intent"],
+      "properties": {
+        "ace_version": { "type": "string" },
+        "intent": {
+          "type": "string",
+          "enum": ["search", "check_stock", "buy", "check_order", "cancel_order"]
+        },
+        "session_id":         { "type": "string", "description": "Persistent ID for the shopping session" },
+        "query": {
+          "type": "object",
+          "properties": {
+            "text":     { "type": "string" },
+            "language": { "type": "string" },
+            "filters": {
+              "type": "object",
+              "properties": {
+                "max_price":      { "$ref": "#/definitions/money" },
+                "in_stock_only":  { "type": "boolean", "default": true }
+              }
+            },
+            "limit": { "type": "integer", "default": 5, "minimum": 1, "maximum": 20 }
+          }
+        },
+        "product_id":  { "type": "string" },
+        "variant_id":  { "type": "string" },
+        "quantity":    { "type": "integer", "minimum": 1, "default": 1 },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["product_id", "variant_id", "quantity"],
+            "properties": {
+              "product_id":  { "type": "string" },
+              "variant_id":  { "type": "string" },
+              "quantity":    { "type": "integer", "minimum": 1 },
+              "unit_price":  { "$ref": "#/definitions/money" }
+            }
+          }
+        },
+        "customer": {
+          "type": "object",
+          "required": ["email"],
+          "properties": {
+            "email": { "type": "string", "format": "email" },
+            "name":  { "type": "string" },
+            "phone": { "type": "string" }
+          }
+        },
+        "shipping_address": {
+          "type": "object",
+          "properties": {
+            "street":      { "type": "string" },
+            "city":        { "type": "string" },
+            "state":       { "type": "string" },
+            "postal_code": { "type": "string" },
+            "country":     { "type": "string" }
+          }
+        },
+        "payment_method_id": { "type": "string", "description": "ACE PSP identifier. e.g. mercadopago" },
+        "order_id":          { "type": "string" },
+        "extensions":        { "type": "object", "description": "Country-specific data. Keys: ace:ar, ace:br, ace:mx" }
+      }
+    },
+
+    "response": {
+      "type": "object",
+      "required": ["ace_version", "intent", "status"],
+      "properties": {
+        "ace_version": { "type": "string" },
+        "intent":      { "type": "string" },
+        "session_id":  { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "order_created", "cancelled", "error"]
+        },
+        "message": { "type": "string", "description": "Human-readable response in the buyer's language" },
+        "results": {
+          "type": "array",
+          "description": "Products returned by search intent",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id":          { "type": "string" },
+              "name":        { "type": "string" },
+              "description": { "type": "string" },
+              "price":       { "$ref": "#/definitions/money" },
+              "stock":       { "type": "object", "properties": { "available": { "type": "boolean" }, "quantity": { "type": "integer" } } },
+              "images":      { "type": "array", "items": { "type": "string", "format": "uri" } },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id":    { "type": "string" },
+                    "name":  { "type": "string" },
+                    "price": { "$ref": "#/definitions/money" },
+                    "stock": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stock": {
+          "type": "object",
+          "description": "Stock info returned by check_stock intent",
+          "properties": {
+            "product_id": { "type": "string" },
+            "variant_id": { "type": "string" },
+            "available":  { "type": "boolean" },
+            "quantity":   { "type": "integer" }
+          }
+        },
+        "order": {
+          "type": "object",
+          "description": "Order info returned by buy and check_order intents",
+          "properties": {
+            "order_id":          { "type": "string" },
+            "external_order_id": { "type": "string" },
+            "created_at":        { "type": "string", "format": "date-time" },
+            "totals": {
+              "type": "object",
+              "properties": {
+                "subtotal": { "$ref": "#/definitions/money" },
+                "shipping": { "$ref": "#/definitions/money" },
+                "total":    { "$ref": "#/definitions/money" }
+              }
+            },
+            "payment": {
+              "type": "object",
+              "properties": {
+                "method":      { "type": "string" },
+                "status":      { "type": "string", "enum": ["pending", "approved", "rejected"] },
+                "payment_url": { "type": "string", "format": "uri" },
+                "expires_at":  { "type": "string", "format": "date-time" }
+              }
+            },
+            "fulfillment_status": { "type": "string" },
+            "shipping": {
+              "type": "object",
+              "properties": {
+                "status":             { "type": "string" },
+                "carrier":            { "type": "string" },
+                "tracking_number":    { "type": "string" },
+                "estimated_delivery": { "type": "string" }
+              }
+            }
+          }
+        },
+        "ui": {
+          "type": "object",
+          "description": "ACE v0.2+ UI hints for rendering-capable clients",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["product_grid", "variant_selector", "payment_button", "order_confirmation", "error_card", "text"]
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code":       { "type": "string" },
+            "message":    { "type": "string" },
+            "suggestion": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+
+  "oneOf": [
+    { "$ref": "#/definitions/request" },
+    { "$ref": "#/definitions/response" }
+  ]
+}
