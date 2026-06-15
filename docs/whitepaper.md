@@ -291,3 +291,7 @@ The protocol is available today, it's open, it's free, and it has a functional r
 
 *ACE v0.1 — Draft — June 2026*
 *Condra — Apache 2.0*
+
+---
+
+*Built with love from Argentina — Ing Oscar Andres Argueyo*
